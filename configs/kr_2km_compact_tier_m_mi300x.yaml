@@ -1,0 +1,95 @@
+name: kr_2km_compact_tier_m_mi300x
+target_branch: mrms
+coord_norm: kr_v1
+warm_start_from: kr_3km_tier_m_mi300x
+
+grid:
+  mode: centered
+  center_lat: 35.9
+  center_lon: 127.8
+  height: 368
+  width: 384
+  dx_m: 2000.0
+  expected_shape: [368, 384]
+
+data:
+  episode_hours: 4
+  cadence_min: 10
+  n_input_frames: 6
+  n_target_frames: 12
+  pilot_episodes: 150
+  full_episodes: 500
+  allow_hourly_sat_years: false
+
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  unfreeze_input_proj: false
+  unfreeze_output_heads: true
+  unfreeze_adaln: true
+
+stage_a:
+  name: stage_a_mrms_2km_compact_tier_m_mi300x
+  objective: interval_flow_matching
+  max_steps: 7500
+  batch_size: 8
+  grad_accum: 1
+  lr: 4.5e-5
+  warmup_steps: 300
+  min_lr: 4.5e-6
+  weight_decay: 1.0e-2
+  nfe: 1
+  rollout_steps: 1
+  heavy_echo_weights: [1.0, 2.0, 4.0, 8.0]
+  expert_probs:
+    high: 0.20
+    middle: 0.30
+    low: 0.50
+  eval_every_steps: 500
+  # 2026-12-03 A1: the live winter collapse appears within the first 1,000 Stage A steps -> watch every 500.
+  rollout_eval_every_steps: 500
+  early_stop_patience: 6  # counted on rollout_score evaluations (every 500 steps)
+  log_every_steps: 50
+  block_checkpointing: false
+
+stage_b:
+  name: stage_b_mrms_2km_compact_tier_m_mi300x
+  objective: unrolled_afcrps_2step_to_6step
+  # See kr_3km_tier_m_mi300x.yaml: curriculum ends at 6 steps (+60 min); check memory in Phase 0.
+  max_steps: 300
+  batch_size: 2
+  grad_accum: 4
+  lr: 1.2e-5
+  warmup_steps: 20
+  min_lr: 1.5e-6
+  weight_decay: 1.0e-2
+  nfe: 7
+  rollout_steps: 2
+  heavy_echo_weights: [1.0, 1.5, 2.5, 4.0]
+  eval_every_steps: 50
+  rollout_eval_every_steps: 50
+  early_stop_patience: 3
+  log_every_steps: 20
+  block_checkpointing: false
+  rollout_curriculum:
+    - steps: 120
+      rollout_steps: 2
+      batch_size: 2
+      grad_accum: 4
+    - steps: 100
+      rollout_steps: 4
+      batch_size: 2
+      grad_accum: 4
+    - steps: 80
+      rollout_steps: 6
+      batch_size: 1
+      grad_accum: 8
+
+colab:
+  preferred_runtime_stage_a: MI300X
+  preferred_runtime_stage_b: MI300X
+  precision: bf16
+  checkpoint_every_steps: 500
+  drive_root: /workspace/stormscope_kr
+  local_stage_dir: /workspace/stormscope_kr/local_data/kr_2km_compact_tier_m_mi300x

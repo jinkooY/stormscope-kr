@@ -1,0 +1,97 @@
+name: kr_3km_tier_m_mi300x
+target_branch: mrms
+coord_norm: kr_v1
+warm_start_from: kr_3km_r4_bonus
+
+grid:
+  mode: bbox
+  lat_min: 32.0
+  lat_max: 40.0
+  lon_min: 123.0
+  lon_max: 133.0
+  dx_m: 3000.0
+  expected_shape: [300, 316]
+
+data:
+  episode_hours: 4
+  cadence_min: 10
+  n_input_frames: 6
+  n_target_frames: 12
+  pilot_episodes: 150
+  full_episodes: 500
+  allow_hourly_sat_years: false
+
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  unfreeze_input_proj: false
+  unfreeze_output_heads: true
+  unfreeze_adaln: true
+
+stage_a:
+  name: stage_a_mrms_3km_tier_m_mi300x
+  objective: interval_flow_matching
+  max_steps: 15000
+  batch_size: 8
+  grad_accum: 1
+  lr: 8.0e-5
+  warmup_steps: 500
+  min_lr: 8.0e-6
+  weight_decay: 1.0e-2
+  nfe: 1
+  rollout_steps: 1
+  heavy_echo_weights: [1.0, 2.0, 4.0, 8.0]
+  expert_probs:
+    high: 0.20
+    middle: 0.30
+    low: 0.50
+  eval_every_steps: 500
+  # 2026-12-03 A1: the live winter collapse appears within the first 1,000 Stage A steps -> watch every 500.
+  rollout_eval_every_steps: 500
+  early_stop_patience: 6  # counted on rollout_score evaluations (every 500 steps)
+  log_every_steps: 50
+  block_checkpointing: false
+
+stage_b:
+  name: stage_b_mrms_3km_tier_m_mi300x
+  objective: unrolled_afcrps_2step_to_6step
+  # 2026-12-02 winter-collapse review: 4-step (40 min) rollouts never exposed the +60 min
+  # collapse, so the curriculum now ends at 6 steps (+60 min). Memory grows linearly with
+  # rollout steps (no detach between steps) -> measure the 6-step phase in Phase 0 first.
+  max_steps: 600
+  batch_size: 4
+  grad_accum: 2
+  lr: 1.5e-5
+  warmup_steps: 40
+  min_lr: 2.0e-6
+  weight_decay: 1.0e-2
+  nfe: 7
+  rollout_steps: 2
+  heavy_echo_weights: [1.0, 1.5, 2.5, 4.0]
+  eval_every_steps: 75
+  rollout_eval_every_steps: 75
+  early_stop_patience: 3
+  log_every_steps: 25
+  block_checkpointing: false
+  rollout_curriculum:
+    - steps: 250
+      rollout_steps: 2
+      batch_size: 4
+      grad_accum: 2
+    - steps: 200
+      rollout_steps: 4
+      batch_size: 2
+      grad_accum: 4
+    - steps: 150
+      rollout_steps: 6
+      batch_size: 1
+      grad_accum: 8
+
+colab:
+  preferred_runtime_stage_a: MI300X
+  preferred_runtime_stage_b: MI300X
+  precision: bf16
+  checkpoint_every_steps: 500
+  drive_root: /workspace/stormscope_kr
+  local_stage_dir: /workspace/stormscope_kr/local_data/kr_3km_tier_m_mi300x

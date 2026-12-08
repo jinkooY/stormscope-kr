@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stormscope-kr"
+version = "0.1.0"
+description = "Korean Peninsula domain adaptation and fine-tuning pipeline for NVIDIA StormScope GOES-MRMS"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "PyYAML>=6.0",
+    "pyproj>=3.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+data = [
+    "netCDF4>=1.6",
+    "scipy>=1.11",
+    "zstandard>=0.22",
+]
+train = [
+    "torch>=2.8",
+    "einops>=0.7",
+    "safetensors>=0.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

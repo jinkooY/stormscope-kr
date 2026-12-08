@@ -1,0 +1,47 @@
+# Secrets & credentials
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+
+# Raw meteorological data, processed shards, checkpoints & run artifacts
+/data/
+/shards/
+/runs/
+/checkpoints/
+/wheels/
+/outputs/
+*.npz
+*.npy
+*.nc
+*.bin
+*.gz
+*.tar
+*.tar.zst
+*.zst
+*.pt
+*.pth
+*.safetensors
+*.mdlus
+*.sqlite
+*.db
+
+# Python / Packaging / Tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local code bundles for MI300X delivery (scripts/make_code_bundle.sh)
+/dist/

@@ -1,0 +1,16 @@
+StormScope-KR
+
+This repository contains code only. It does not contain NVIDIA model weights.
+
+Model weights fine-tuned from NVIDIA StormScope GOES-MRMS (distributed separately, e.g. on Hugging Face)
+are derivative models of NVIDIA StormScope and are:
+
+  Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
+  https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/
+
+NVIDIA, Earth-2 and StormScope are trademarks of NVIDIA Corporation. This project is not affiliated
+with or endorsed by NVIDIA.
+
+Data acknowledgement: GK2A AMI imagery from the National Meteorological Satellite Center (NMSC), and
+radar and lightning data from the Korea Meteorological Administration (KMA). Neither organisation
+endorses this project. The data themselves are not redistributed here.

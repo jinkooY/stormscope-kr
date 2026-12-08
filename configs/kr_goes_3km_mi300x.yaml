@@ -1,0 +1,89 @@
+name: kr_goes_3km_mi300x
+target_branch: goes
+coord_norm: kr_v1
+warm_start_from: null
+
+grid:
+  mode: bbox
+  lat_min: 32.0
+  lat_max: 40.0
+  lon_min: 123.0
+  lon_max: 133.0
+  dx_m: 3000.0
+  expected_shape: [300, 316]
+
+data:
+  episode_hours: 4
+  cadence_min: 10
+  n_input_frames: 6
+  n_target_frames: 12
+  pilot_episodes: 150
+  full_episodes: 500
+  allow_hourly_sat_years: false
+
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  unfreeze_input_proj: false
+  unfreeze_output_heads: true
+  unfreeze_adaln: true
+
+stage_a:
+  name: stage_a_goes_3km_mi300x
+  objective: interval_flow_matching
+  max_steps: 5500
+  batch_size: 8
+  grad_accum: 1
+  lr: 1.0e-4
+  warmup_steps: 300
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-2
+  nfe: 1
+  rollout_steps: 1
+  heavy_echo_weights: [1.0, 1.0, 1.0, 1.0]
+  expert_probs:
+    high: 0.20
+    middle: 0.30
+    low: 0.50
+  eval_every_steps: 500
+  rollout_eval_every_steps: 1000
+  early_stop_patience: 3
+  log_every_steps: 50
+  block_checkpointing: false
+
+stage_b:
+  name: stage_b_goes_3km_mi300x
+  objective: unrolled_afcrps_2step_to_4step
+  max_steps: 180
+  batch_size: 4
+  grad_accum: 2
+  lr: 2.0e-5
+  warmup_steps: 20
+  min_lr: 2.0e-6
+  weight_decay: 1.0e-2
+  nfe: 5
+  rollout_steps: 2
+  heavy_echo_weights: [1.0, 1.0, 1.0, 1.0]
+  eval_every_steps: 50
+  rollout_eval_every_steps: 50
+  early_stop_patience: 3
+  log_every_steps: 15
+  block_checkpointing: false
+  rollout_curriculum:
+    - steps: 150
+      rollout_steps: 2
+      batch_size: 4
+      grad_accum: 2
+    - steps: 30
+      rollout_steps: 4
+      batch_size: 2
+      grad_accum: 4
+
+colab:
+  preferred_runtime_stage_a: MI300X
+  preferred_runtime_stage_b: MI300X
+  precision: bf16
+  checkpoint_every_steps: 250
+  drive_root: /workspace/stormscope_kr
+  local_stage_dir: /workspace/stormscope_kr/local_data/kr_goes_3km_mi300x

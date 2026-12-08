@@ -1,0 +1,85 @@
+name: kr_3km_r4_bonus
+target_branch: mrms
+coord_norm: kr_v1
+warm_start_from: kr_3km_v1_gate123_pass
+
+grid:
+  mode: bbox
+  lat_min: 32.0
+  lat_max: 40.0
+  lon_min: 123.0
+  lon_max: 133.0
+  dx_m: 3000.0
+  expected_shape: [300, 316]
+
+data:
+  episode_hours: 4
+  cadence_min: 10
+  n_input_frames: 6
+  n_target_frames: 12
+  pilot_episodes: 150
+  full_episodes: 500
+  allow_hourly_sat_years: false
+
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  unfreeze_input_proj: false
+  unfreeze_output_heads: true
+  unfreeze_adaln: true
+
+stage_a:
+  name: stage_a_unused
+  objective: interval_flow_matching
+  max_steps: 10
+  batch_size: 4
+  grad_accum: 2
+  lr: 1.0e-4
+  warmup_steps: 2
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-2
+  nfe: 1
+  rollout_steps: 1
+  heavy_echo_weights: [1.0, 2.0, 4.0, 8.0]
+  expert_probs:
+    high: 0.20
+    middle: 0.30
+    low: 0.50
+  eval_every_steps: 10
+  rollout_eval_every_steps: 10
+  early_stop_patience: 3
+  log_every_steps: 10
+  block_checkpointing: false
+
+stage_b:
+  name: stage_b_unrolled_afcrps_3km_r4_bonus
+  objective: unrolled_afcrps_4step
+  max_steps: 50
+  batch_size: 1
+  grad_accum: 8
+  lr: 8.0e-6
+  warmup_steps: 10
+  min_lr: 1.5e-6
+  weight_decay: 1.0e-2
+  nfe: 7
+  rollout_steps: 4
+  heavy_echo_weights: [1.0, 1.5, 2.5, 4.0]
+  eval_every_steps: 25
+  rollout_eval_every_steps: 25
+  early_stop_patience: 3
+  log_every_steps: 10
+  block_checkpointing: false
+  rollout_curriculum:
+    - steps: 50
+      rollout_steps: 4
+      batch_size: 1
+      grad_accum: 8
+
+colab:
+  preferred_runtime_stage_a: A100
+  preferred_runtime_stage_b: A100
+  precision: bf16
+  checkpoint_every_steps: 500
+  drive_root: /content/drive/MyDrive/stormscope_kr
+  local_stage_dir: /content/local_data/kr_3km_r4_bonus
