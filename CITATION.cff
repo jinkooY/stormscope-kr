@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "StormScope-KR: NVIDIA StormScope fine-tuned for Korean Peninsula GK2A satellite and KMA radar nowcasting"
+authors:
+  - family-names: Yim
+    given-names: Jinkoo
+type: software
+version: 0.1.0
+date-released: 2026-12-08
+license: Apache-2.0
+repository-code: "https://github.com/jinkooY/stormscope-kr"
+url: "https://huggingface.co/spaceforgalaxy/stormscope-kr-2km"
+abstract: >-
+  Code to fine-tune NVIDIA StormScope GOES-MRMS (3km_10min_flash) for 0-2 h nowcasting over the
+  Korean Peninsula with GK2A AMI satellite imagery and KMA radar composites, including LoRA
+  fine-tuning, coordinate-normalisation constants, evaluation gates and a PyTorch SDPA fallback
+  for neighbourhood attention on AMD ROCm. Research preview.
+keywords:
+  - nowcasting
+  - StormScope
+  - earth2studio
+  - GK2A
+  - KMA radar
+  - Korean Peninsula
+  - weather forecasting
