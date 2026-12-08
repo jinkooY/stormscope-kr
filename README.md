@@ -101,7 +101,7 @@ On AMD ROCm: `STORMSCOPE_NATTEN_BACKEND=sdpa` (or call
 
 - Code in this repository: Apache License 2.0 (see `LICENSE`).
 - Model weights derived from NVIDIA StormScope are distributed separately under the
-  **NVIDIA Open Model License** — see `NOTICE`. 2 km package: [jinkooY/stormscope-kr-2km](https://huggingface.co/jinkooY/stormscope-kr-2km).
+  **NVIDIA Open Model License** — see `NOTICE`. 2 km package: [spaceforgalaxy/stormscope-kr-2km](https://huggingface.co/spaceforgalaxy/stormscope-kr-2km).
 
 ## Acknowledgements
 
