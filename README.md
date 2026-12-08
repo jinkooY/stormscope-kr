@@ -1,5 +1,7 @@
 # StormScope-KR
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24978185.svg)](https://doi.org/10.5281/zenodo.24978185)
+
 Korean Peninsula adaptation of NVIDIA **StormScope GOES-MRMS** (`3km_10min_flash`, via
 [earth2studio](https://github.com/NVIDIA/earth2studio)) for 0–2 h satellite and radar nowcasting with
 **GK2A AMI** satellite imagery and **KMA** (Korea Meteorological Administration) radar composites.
