@@ -7,6 +7,15 @@ Korean Peninsula adaptation of NVIDIA **StormScope GOES-MRMS** (`3km_10min_flash
 > **Research preview.** Not an official forecast. Validated on a limited winter sample only — see
 > [Limitations](#limitations). 한국어 요약은 [아래](#한국어-요약)에 있습니다.
 
+## Sample forecast (live run, 2026-12-08 15:30 KST)
+
+| Radar (KMA) | Satellite (GK2A) |
+|---|---|
+| ![StormScope-KR radar forecast over the Korean Peninsula](docs/stormscope_kr_radar_202612080630.gif) | ![StormScope-KR GK2A satellite forecast over the Korean Peninsula](docs/stormscope_kr_satellite_202612080630.gif) |
+
+0–2 h forecasts in 10-minute steps from a single initial time; forecast only, not compared with observations here.
+한반도 레이더 예측 · 한반도 위성영상 예측(GK-2A) 예시입니다.
+
 ## What is in this repository
 
 | Area | Path | Notes |
